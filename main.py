@@ -70,20 +70,27 @@ class NewVacuumEnvironment(VacuumEnvironment):
     # add Wall Things at the perimeter (can use inherited method)
     # add random dirt in the interior (must write new method)
     def __init__(self, width=5, height=5, bias=.5):
-        super().__init__(width=5, height=5)
+        super().__init__(width, height)
         self.bias = bias
-        VacuumEnvironment.add_walls();
-        
+        self.add_random_dirt()
 
         
     def add_random_dirt(self):
-        pass
+        for i in range(1, self.width - 1):
+            for j in range(1, self.height - 1):
+                if random.random() < self.bias:
+                    self.add_thing(Dirt(), (i, j))
     
     def get_world(self):
         """Returns all the items in the world in a format
         understandable by the ipythonblocks BlockGrid."""
-        # see get_world() in GraphicEnvironment in agents4e.py
-        pass
+        result = []
+        for i in range(0, self.width):
+            row = []
+            for j in range(0, self.height):
+                row.append(self.list_things_at((i, j)))
+            result.append(row)
+        return result
 
     def execute_action(self, agent, action):
         """Change agent's location and/or location's status; track performance.
@@ -92,12 +99,12 @@ class NewVacuumEnvironment(VacuumEnvironment):
         Possible actions include:
            Suck, Right, Left, Up, Down
 
-        Cannot move through walls.  Easy there superman.
+        Cannot move through walls.  Easy there supWallserman.
         """
         # execute_action() methods in TrivialVacuumEnvironment and elsewhere
         x,y = agent.location
         if action == 'Right':
-            if (x+1 < self.width):
+            if (x+1 < self.width - 1):
                 agent.location = (x+1, y)
             agent.performance -= 1
         elif action == 'Left':
@@ -109,7 +116,7 @@ class NewVacuumEnvironment(VacuumEnvironment):
                 agent.location = (x, y-1)
             agent.performance -= 1
         elif action == 'Down':
-            if (y+1 < self.height):
+            if (y+1 < self.height - 1):
                 agent.location = (x, y+1)
             agent.performance -= 1
 
@@ -188,21 +195,31 @@ Otherwise, the program randomly returns a direction to move: Left, Right, Up, Do
 
 def BetterReflexVacuumAgent():
     def program(percept):
-        pass
+        temp = list(percept)
+        if 'Dirty' in percept:
+            return 'Suck'
+        return random.choice(['Left', 'Right', 'Up', 'Down'])
     return Agent(program)
 
 
 '''
-
 Modify TraceAgent procedure from agents4e.py so that it also prints out
 the current location of the agent, as shown in jupyter notebook
 examples.  
 '''
 
 def TraceAgent(agent):
-    pass
+    """Wrap the agent's program to print its input and output. This will let
+    you see what the agent is doing in the environment."""
+    old_program = agent.program
 
+    def new_program(percept):
+        action = old_program(percept)
+        print('{} perceives {} and does {}'.format(agent, percept, action))
+        return action
 
+    agent.program = new_program
+    return agent
 
 
 ### test function from google python course
@@ -232,10 +249,10 @@ def main():
   testnve = NewVacuumEnvironment(5,5,bias=0.0)
 
   x = testnve.get_world()
-  test(str(x),'''[[[<Wall>], [<Wall>], [<Wall>], [<Wall>], [<Wall>]],
+  test(''.join(str(x).split()), ''.join('''[[[<Wall>], [<Wall>], [<Wall>], [<Wall>], [<Wall>]],
   [[<Wall>], [], [], [], [<Wall>]], [[<Wall>], [], [], [], [<Wall>]],
   [[<Wall>], [], [], [], [<Wall>]], [[<Wall>], [<Wall>], [<Wall>],
-  [<Wall>], [<Wall>]]]''')
+  [<Wall>], [<Wall>]]]'''.split()))
 
   print ('NewVacuumEnvironment - Dirt')
   ## should have between 140 and 184 dirty cells
