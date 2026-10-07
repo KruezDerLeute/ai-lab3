@@ -41,7 +41,7 @@ from agents4ev2 import *
 # spent reading.
 
 def hours():
-    return 2
+    return 6
 
 
 ''' 
@@ -133,7 +133,7 @@ your NewVacuumEnvironment, and includes the bias parameter.
 
 I included it because, well, I am a helluva nice guy.
 '''
-class GraphicVacuumEnvironment(NewVacuumEnvironment):
+class GraphicVacuumEnvironment(NewVacuumEnvironmen):
     def __init__(self, width=10, height=10, bias=0.5, boundary=True, color={}, display=False):
         """Define all the usual XYEnvironment characteristics,
         but initialise a BlockGrid for GUI too."""
